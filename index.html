@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тестовый Telegram Mini App</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://telegram.org/js/telegram-web.js"></script>
+    <style>
+        /* CSS использует переменные темы Telegram для лучшей интеграции */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: var(--tg-theme-bg-color, #f4f4f5); /* Фоновый цвет из темы */
+            color: var(--tg-theme-text-color, #1c1c1e); /* Основной цвет текста из темы */
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        h1 {
+            color: var(--tg-theme-text-color, #000);
+            margin-bottom: 10px;
+        }
+        p {
+            margin-bottom: 30px;
+            color: var(--tg-theme-hint-color, #6a6a6a); /* Цвет подсказок/второстепенного текста */
+        }
+        .main-button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            /* Используем основной цвет кнопки из темы Telegram */
+            background-color: var(--tg-theme-button-color, #007aff);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .main-button:active {
+            filter: brightness(90%);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 Mini App Запущен!</h1>
+    <p>Это окно открыто внутри Telegram. Нажмите кнопку, чтобы закрыть его, используя API Telegram Web Apps.</p>
+
+    <button id="closeButton" class="main-button">
+        Закрыть Mini App
+    </button>
+    
+    <div id="status"></div>
+
+    <script>
+        const statusElement = document.getElementById('status');
+        const closeButton = document.getElementById('closeButton');
+
+        // Проверяем, что API Telegram Web App доступен
+        if (window.Telegram && window.Telegram.WebApp) {
+            
+            // 1. Уведомляем Telegram, что приложение готово
+            Telegram.WebApp.ready();
+            
+            // 2. Опционально: устанавливаем цвет фона, если тема не определена
+            // document.body.style.backgroundColor = Telegram.WebApp.themeParams.bg_color;
+
+            // 3. Обработчик нажатия кнопки
+            closeButton.addEventListener('click', function() {
+                // Вызываем встроенный метод для закрытия Mini App
+                if (Telegram.WebApp.isClosed) {
+                    statusElement.innerHTML = "Mini App уже закрывается...";
+                } else {
+                    Telegram.WebApp.close();
+                    statusElement.innerHTML = "Инициировано закрытие окна...";
+                }
+            });
+            
+            statusElement.innerHTML = `<br><b>Тема:</b> ${Telegram.WebApp.colorScheme}`;
+
+        } else {
+            // Если открыто в обычном браузере
+            statusElement.innerHTML = "<br><b>Ошибка:</b> Telegram API не загружен. Откройте приложение через Telegram.";
+            closeButton.textContent = "Невозможно закрыть (API недоступно)";
+            closeButton.disabled = true;
+        }
+    </script>
+
+</body>
+</html>
